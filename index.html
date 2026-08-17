@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Dumper</title>
+<style>
+  html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: url('assets/touhou_96.jpg') center/cover no-repeat fixed;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, system-ui, sans-serif;
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+    -webkit-font-smoothing: antialiased;
+    color: #e0e0e0;
+  }
+
+  /* ── main window frame (Aero Glass) ──────────────────────────────── */
+   .window-frame {
+     width: 100%;
+     max-width: 900px;
+     background: rgba(10, 10, 10, 0.75);
+     border: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── header ──────────────────────────────── */
+  .header-panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 100%);
+    border-bottom: 1px solid rgba(0,0,0,0.8);
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.05);
+  }
+  .header-icon {
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+  .header-panel h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.5px;
+  }
+  .header-subtext {
+    font-size: 13px;
+    color: #aaaaaa;
+    margin-left: auto;
+  }
+
+  /* ── layout ─────────────────────────── */
+  .content-area {
+    display: flex;
+    padding: 16px;
+    gap: 16px;
+    background: rgba(0,0,0,0.4);
+  }
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── glossy panels (recessed) ─────────────────────────── */
+  .panel {
+    background: #0d0d0d;
+    border: 1px solid #000;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-content {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
+    background: linear-gradient(180deg, #3a3a3a 0%, #1c1c1c 49%, #0a0a0a 50%, #000000 100%);
+    border-bottom: 1px solid #000;
+    text-shadow: 0 1px 2px #000;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .panel-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title img {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* ── folder row ──────────────────────────── */
+  .folder-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .path-label {
+    flex: 1;
+    font-size: 13px;
+    color: #aaa;
+    background: #050505;
+    border-radius: 6px;
+    padding: 8px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid #000;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05);
+    min-height: 36px;
+    line-height: 20px;
+  }
+  .path-label.active {
+    color: #e0e0e0;
+  }
+
+  /* ── checkboxes ──────────────────────────── */
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #ccc;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .checkbox-group label:hover {
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+  }
+  .checkbox-group input[type="checkbox"] {
+    accent-color: #f57c00;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    filter: brightness(0.8);
+  }
+
+  /* ── entry row ───────────────────────────── */
+  .entry-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .entry-row input[type="text"], .preset-row select {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid #000;
+    border-radius: 6px;
+    background: #050505;
+    color: #fff;
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .preset-row select {
+    background: #eee;
+    color: #111;
+  }
+  .preset-row select option {
+    background: #eee;
+    color: #111;
+  }
+  .entry-row input[type="text"]:focus, .preset-row select:focus {
+    border-color: #ff9800;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px #ff9800;
+  }
+  .entry-row input[type="text"]::placeholder {
+    color: #666;
+  }
+
+  /* ── presets ─────────────────────────────── */
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .preset-row select {
+    cursor: pointer;
+    appearance: auto;
+  }
+  .preset-info {
+    font-size: 11px;
+    color: #888;
+    padding: 2px 4px;
+    min-height: 16px;
+  }
+
+  /* ── buttons (Glossy Dark & Orange) ─────────────────────────────── */
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #000;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #444 0%, #2a2a2a 49%, #111 50%, #000 100%);
+    color: #eee;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 1px 2px rgba(0,0,0,0.5);
+    text-shadow: 0 1px 2px #000;
+    transition: background 0.15s, box-shadow 0.15s, color 0.15s;
+  }
+  button:hover {
+    background: linear-gradient(180deg, #555 0%, #3a3a3a 49%, #222 50%, #111 100%);
+    color: #fff;
+  }
+  button:active {
+    background: linear-gradient(180deg, #111 0%, #000 100%);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+    transform: translateY(1px);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  button img {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+  }
+
+  /* Glossy Orange Primary */
+  button.primary {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #7c3a00;
+    background: linear-gradient(180deg, #ffb74d 0%, #f57c00 49%, #e65100 50%, #bf360c 100%);
+    color: #fff;
+    text-shadow: 0 -1px 1px rgba(0,0,0,0.4);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.4), 0 0 8px rgba(230,81,0,0.3);
+  }
+  button.primary:hover {
+    background: linear-gradient(180deg, #ffcc80 0%, #fb8c00 49%, #f57c00 50%, #e65100 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 8px rgba(0,0,0,0.5), 0 0 12px rgba(255,152,0,0.5);
+  }
+  button.primary:active {
+    background: linear-gradient(180deg, #e65100 0%, #bf360c 100%);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.6);
+    transform: translateY(1px);
+  }
+
+  button.danger {
+    background: linear-gradient(180deg, #e57373 0%, #d32f2f 49%, #c62828 50%, #b71c1c 100%);
+    border-color: #5f0909;
+  }
+  button.danger:hover {
+    background: linear-gradient(180deg, #ef9a9a 0%, #e53935 49%, #d32f2f 50%, #c62828 100%);
+  }
+
+  #save-btn {
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+    opacity: 0.8;
+  }
+  #save-btn:hover {
+    opacity: 1;
+    background: rgba(255,255,255,0.1);
+  }
+  #save-btn:active {
+    transform: scale(0.95);
+  }
+  #save-btn img {
+    width: 20px;
+    height: 20px;
+    transform: scale(1.4);
+  }
+
+  button.small {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  button.small img {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ── status bar ──────────────────────────── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #0d0d0d;
+    border: 1px solid #000;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.1);
+    min-height: 42px;
+  }
+  .status-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .status-text {
+    flex: 1;
+    font-size: 13px;
+    color: #aaa;
+  }
+  .status-text.success { color: #81c784; }
+  .status-text.error { color: #e57373; }
+  .status-text.working { color: #ffb74d; }
+
+  progress {
+    width: 120px;
+    height: 8px;
+    border-radius: 4px;
+    background: #222;
+    border: 1px solid #000;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: #111;
+  }
+  progress::-webkit-progress-value {
+    background: linear-gradient(180deg, #ffb74d 0%, #f57c00 49%, #e65100 50%, #bf360c 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+
+  /* ── dialog overlay ──────────────────────── */
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+  .overlay.show { display: flex; }
+  .dialog {
+    background: linear-gradient(180deg, #2a2a2a 0%, #111 100%);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 320px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+    text-align: center;
+  }
+  .dialog h3 {
+    margin-bottom: 16px;
+    color: #fff;
+    font-size: 16px;
+    text-shadow: 0 1px 2px #000;
+  }
+  .dialog input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #000;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-family: inherit;
+    background: #050505;
+    color: #fff;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .dialog input:focus {
+    border-color: #ff9800;
+  }
+  .dialog-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+<div class="window-frame">
+
+  <!-- ── header ────────────────────────────── -->
+  <div class="header-panel">
+    <img src="assets/app_icon.png" class="header-icon" alt="">
+    <h1>Code Dumper</h1>
+  </div>
+
+  <div class="content-area">
+    <!-- ── sidebar ─────────────────────────── -->
+    <div class="sidebar">
+      <!-- ── presets ───────────────────────────── -->
+      <div class="panel" id="presets-panel">
+        <div class="panel-title">
+          <div class="panel-title-left">
+            <img src="assets/notepad.ico" alt=""> Presets Guardados
+          </div>
+        </div>
+        <div class="panel-content">
+          <div class="preset-row">
+            <select id="preset-selector" onchange="onPresetChanged()"></select>
+          </div>
+          <div class="preset-row">
+            <button style="flex:1;" onclick="loadPreset()"><img src="assets/ok.ico" alt=""> Cargar</button>
+            <button onclick="deletePreset()" class="danger" style="flex:1;"><img src="assets/deletesign001.ico" alt=""> Borrar</button>
+          </div>
+          <div class="preset-info" id="preset-info"></div>
+        </div>
+      </div>
+
+      <!-- ── dump button ───────────────────────── -->
+      <button class="primary" id="dump-btn" onclick="startDump()" style="margin-top: auto;">
+        <img src="assets/start.ico" alt=""> Generar Dump
+      </button>
+    </div>
+
+    <!-- ── main content ──────────────────────── -->
+    <div class="main-content">
+      <!-- ── folder picker ─────────────────────── -->
+      <div class="panel" id="folder-panel">
+        <div class="panel-title">
+          <div class="panel-title-left">
+            <img src="assets/folder.png" alt=""> Carpeta del proyecto
+          </div>
+        </div>
+        <div class="panel-content">
+          <div class="folder-row">
+            <button onclick="selectFolder()">
+              <img src="assets/folder.png" alt=""> Examinar...
+            </button>
+            <span class="path-label" id="path-label">Ninguna carpeta seleccionada...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── filters ───────────────────────────── -->
+      <div class="panel" id="filters-panel">
+        <div class="panel-title">
+          <div class="panel-title-left">
+            <img src="assets/gear.ico" alt=""> Filtros y Reglas
+          </div>
+          <button onclick="savePreset()" id="save-btn" title="Guardar preset">
+            <img src="assets/save.ico" alt="">
+          </button>
+        </div>
+        <div class="panel-content">
+          <div class="checkbox-group">
+            <label><input type="checkbox" id="chk-gitignore" checked onchange="saveState()"> Aplicar reglas del .gitignore</label>
+            <label><input type="checkbox" id="chk-binaries" onchange="saveState()"> Ignorar archivos basura (binarios, imágenes, videos...)</label>
+            <label><input type="checkbox" id="chk-trashdirs" onchange="saveState()"> Ignorar carpetas basura (node_modules, target...)</label>
+          </div>
+          <div class="entry-row">
+            <input type="text" id="manual-rules" placeholder="Reglas manuales extra (separadas por coma)..." onblur="saveState()">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── status bar ────────────────────────── -->
+      <div class="status-bar" id="status-bar">
+        <img src="assets/info.png" class="status-icon" id="status-icon" alt="">
+        <span class="status-text" id="status-text">Esperando acción...</span>
+        <progress id="dump-progress" style="display:none"></progress>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="dialog-overlay">
+  <div class="dialog">
+    <h3 id="dialog-title"></h3>
+    <div id="dialog-body" style="margin-bottom:16px;color:#ccc;font-size:14px;display:none;"></div>
+    <input id="dialog-input" style="display:none" autocomplete="off">
+    <div class="dialog-buttons">
+      <button id="dialog-cancel">Cancelar</button>
+      <button id="dialog-ok" class="primary">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ICONS = {
+    info: 'assets/info.png',
+    warning: 'assets/warning.png',
+    error: 'assets/error.png',
+    ok: 'assets/ok.ico',
+  };
+
+  let activePresetName = null;
+  let sourceDir = '';
+
+  // Bridge: webview.h exposes native functions as globals. The bridge already
+  // JSON-parses each return value, so `await` yields the value directly
+  // (instead of pywebview's `pywebview.api` objects).
+  async function call(name, ...args) {
+    return await window[name](...args);
+  }
+
+  // ═══════════════════════════════════════════
+  //  modal dialogs (replace native prompt/confirm)
+  // ═══════════════════════════════════════════
+
+  function showDialog({ title, message, input, okLabel, danger }) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('dialog-overlay');
+      document.getElementById('dialog-title').textContent = title;
+
+      const body = document.getElementById('dialog-body');
+      if (message) {
+        body.textContent = message;
+        body.style.display = '';
+      } else {
+        body.style.display = 'none';
+      }
+
+      const inp = document.getElementById('dialog-input');
+      const hasInput = input !== undefined;
+      if (hasInput) {
+        inp.value = input;
+        inp.style.display = '';
+        inp.focus();
+      } else {
+        inp.style.display = 'none';
+      }
+
+      const ok = document.getElementById('dialog-ok');
+      ok.textContent = okLabel || 'Aceptar';
+      ok.className = danger ? 'danger' : 'primary';
+
+      overlay.classList.add('show');
+      const done = val => { overlay.classList.remove('show'); resolve(val); };
+      ok.onclick = () => done(hasInput ? inp.value : true);
+      document.getElementById('dialog-cancel').onclick = () =>
+        done(hasInput ? null : false);
+      inp.onkeydown = e => {
+        if (e.key === 'Enter') ok.click();
+        else if (e.key === 'Escape') document.getElementById('dialog-cancel').click();
+      };
+    });
+  }
+
+  function dialogPrompt(title) {
+    return showDialog({ title, input: '', okLabel: 'Guardar' });
+  }
+
+  function dialogConfirm(message, { okLabel, danger } = {}) {
+    return showDialog({ title: 'Confirmar', message, okLabel, danger });
+  }
+
+  // ═══════════════════════════════════════════
+  //  init
+  // ═══════════════════════════════════════════
+
+  async function init() {
+    try {
+      const state = await call('get_state');
+      if (state) {
+        if (state.last_directory) {
+          sourceDir = state.last_directory;
+          const lbl = document.getElementById('path-label');
+          lbl.textContent = truncatePath(sourceDir);
+          lbl.classList.add('active');
+        }
+        document.getElementById('chk-gitignore').checked = state.use_gitignore !== false;
+        document.getElementById('chk-binaries').checked = state.ignore_binaries === true;
+        document.getElementById('chk-trashdirs').checked = state.ignore_trash_dirs === true;
+        document.getElementById('manual-rules').value = state.manual_ignores || '';
+      }
+    } catch (e) {
+      console.log('Init skipped (dev mode?):', e);
+    }
+    await refreshPresets();
+  }
+
+  function truncatePath(path) {
+    return path.length > 60 ? '...' + path.slice(-57) : path;
+  }
+
+  // ═══════════════════════════════════════════
+  //  state persistence
+  // ═══════════════════════════════════════════
+
+  function collectState() {
+    return {
+      last_directory: sourceDir,
+      manual_ignores: document.getElementById('manual-rules').value,
+      use_gitignore: document.getElementById('chk-gitignore').checked,
+      ignore_binaries: document.getElementById('chk-binaries').checked,
+      ignore_trash_dirs: document.getElementById('chk-trashdirs').checked,
+    };
+  }
+
+  async function saveState() {
+    try { await call('save_state', collectState()); } catch (e) {}
+  }
+
+  async function applyState(state) {
+    document.getElementById('chk-gitignore').checked = state.use_gitignore !== false;
+    document.getElementById('chk-binaries').checked = state.ignore_binaries === true;
+    document.getElementById('chk-trashdirs').checked = state.ignore_trash_dirs === true;
+    document.getElementById('manual-rules').value = state.manual_ignores || '';
+    await saveState();
+  }
+
+  // ═══════════════════════════════════════════
+  //  folder
+  // ═══════════════════════════════════════════
+
+  async function selectFolder() {
+    try {
+      const path = await call('select_folder');
+      if (path) {
+        sourceDir = path;
+        const lbl = document.getElementById('path-label');
+        lbl.textContent = truncatePath(path);
+        lbl.classList.add('active');
+        await saveState();
+        setStatus('Carpeta seleccionada. Listo para generar el dump.', 'info');
+      }
+    } catch (e) {
+      setStatus('Error al seleccionar carpeta.', 'error');
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  //  presets
+  // ═══════════════════════════════════════════
+
+  async function refreshPresets() {
+    try {
+      const presets = await call('get_presets');
+      const sel = document.getElementById('preset-selector');
+      sel.innerHTML = '';
+      if (presets.length === 0) {
+        const opt = document.createElement('option');
+        opt.textContent = '(ningún preset guardado)';
+        sel.appendChild(opt);
+        document.getElementById('preset-info').textContent = '';
+      } else {
+        presets.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.name;
+          opt.textContent = p.name;
+          sel.appendChild(opt);
+        });
+        onPresetChanged();
+      }
+    } catch (e) {}
+  }
+
+  async function onPresetChanged() {
+    const name = document.getElementById('preset-selector').value;
+    if (!name || name === '(ningún preset guardado)') {
+      document.getElementById('preset-info').textContent = '';
+      return;
+    }
+    try {
+      const p = await call('load_preset', name);
+      if (p) {
+        const parts = [];
+        if (p.last_directory) parts.push('Carpeta: ' + p.last_directory);
+        if (p.last_used) parts.push('Último uso: ' + p.last_used.slice(0, 16).replace('T', ' '));
+        const flags = [];
+        if (p.ignore_binaries) flags.push('sin binarios');
+        if (p.ignore_trash_dirs) flags.push('sin basura');
+        if (p.use_gitignore !== false) flags.push('.gitignore');
+        if (p.manual_ignores) flags.push('reglas manuales');
+        parts.push(flags.join(' | '));
+        document.getElementById('preset-info').textContent = parts.join('  ·  ');
+      }
+    } catch (e) {}
+  }
+
+  async function savePreset() {
+    const name = await dialogPrompt('Nombre del preset');
+    if (!name || !name.trim()) return;
+
+    try {
+      const state = collectState();
+      const exists = presetNameExists(name.trim());
+      if (exists) {
+        const ow = await dialogConfirm('Ya existe un preset "' + exists + '". ¿Sobrescribir?', { okLabel: 'Sobrescribir' });
+        if (!ow) return;
+      }
+      await call('save_preset', name.trim(), state);
+      activePresetName = name.trim();
+      await refreshPresets();
+      document.getElementById('preset-selector').value = name.trim();
+      onPresetChanged();
+      await saveState();
+      setStatus("Preset '" + name.trim() + "' guardado.", 'info');
+    } catch (e) { setStatus('Error al guardar: ' + e, 'error'); }
+  }
+
+  function presetNameExists(name) {
+    const sel = document.getElementById('preset-selector');
+    const lower = name.toLowerCase();
+    for (let i = 0; i < sel.options.length; i++) {
+      const val = sel.options[i].value;
+      if (val && val.toLowerCase() === lower) return val;
+    }
+    return null;
+  }
+
+  async function loadPreset() {
+    const name = document.getElementById('preset-selector').value;
+    if (!name || name === '(ningún preset guardado)') return;
+    try {
+      const p = await call('load_preset', name);
+      if (p) {
+        await applyState(p);
+        activePresetName = name;
+        setStatus("Preset '" + name + "' cargado.", 'info');
+      }
+    } catch (e) { setStatus('Error al cargar.', 'error'); }
+  }
+
+  async function deletePreset() {
+    const name = document.getElementById('preset-selector').value;
+    if (!name || name === '(ningún preset guardado)') return;
+    if (!(await dialogConfirm('¿Eliminar permanentemente el preset "' + name + '"?', { okLabel: 'Eliminar', danger: true }))) return;
+    try {
+      await call('delete_preset', name);
+      if (activePresetName === name) activePresetName = null;
+      await refreshPresets();
+      setStatus("Preset '" + name + "' eliminado.", 'info');
+    } catch (e) { setStatus('Error al eliminar.', 'error'); }
+  }
+
+  // ═══════════════════════════════════════════
+  //  dump
+  // ═══════════════════════════════════════════
+
+  async function startDump() {
+    if (!sourceDir) {
+      setStatus('Selecciona una carpeta primero.', 'error');
+      return;
+    }
+    await saveState();
+
+    const chkG = document.getElementById('chk-gitignore').checked;
+    const chkB = document.getElementById('chk-binaries').checked;
+    const chkT = document.getElementById('chk-trashdirs').checked;
+    const manual = document.getElementById('manual-rules').value;
+
+    const btn = document.getElementById('dump-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<img src="assets/start.ico" alt=""> Generando...';
+    setStatus('Construyendo reglas de ignorado...', 'working');
+
+    try {
+      await call('start_dump', sourceDir, chkG, manual, chkB, chkT, activePresetName);
+    } catch (e) {
+      setStatus('Error: ' + e, 'error');
+      resetDumpButton();
+    }
+  }
+
+  function resetDumpButton() {
+    const btn = document.getElementById('dump-btn');
+    btn.disabled = false;
+    btn.innerHTML = '<img src="assets/start.ico" alt=""> Generar Dump';
+  }
+
+  function showProgress(show) {
+    document.getElementById('dump-progress').style.display = show ? '' : 'none';
+  }
+
+  // ═══════════════════════════════════════════
+  //  status (called from Python via evaluate_js)
+  // ═══════════════════════════════════════════
+
+  function setStatus(msg, type) {
+    const text = document.getElementById('status-text');
+    const icon = document.getElementById('status-icon');
+    text.textContent = msg;
+    text.className = 'status-text';
+    if (type) text.classList.add(type);
+    if (type === 'success') icon.src = ICONS.ok;
+    else if (type === 'error') icon.src = ICONS.error;
+    else if (type === 'working') { icon.src = ICONS.warning; showProgress(true); }
+    else icon.src = ICONS.info;
+  }
+
+  window.onStatus = function(msg, type) {
+    setStatus(msg, type || 'info');
+  };
+
+  window.onDumpComplete = function(success, outputPath) {
+    showProgress(false);
+    resetDumpButton();
+    if (success) {
+      setStatus('¡Éxito! Dump creado: ' + outputPath, 'success');
+    } else {
+      setStatus('Error: ' + outputPath, 'error');
+    }
+  };
+
+  window.onbeforeunload = () => { saveState(); };
+
+  window.addEventListener('DOMContentLoaded', () => { init(); });
+</script>
+</body>
+</html>

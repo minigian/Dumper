@@ -1,0 +1,18 @@
+{
+  "ignore_binaries": true,
+  "ignore_trash_dirs": true,
+  "last_directory": "/home/fiera/Documents/Code/Python/desktop/framework/Dumper/box",
+  "manual_ignores": "code_dumper, *.hpp,",
+  "saved_configs": [
+    {
+      "ignore_binaries": false,
+      "ignore_trash_dirs": false,
+      "last_directory": "",
+      "last_used": "2026-08-16T17:42:57.154218",
+      "manual_ignores": "xxdd",
+      "name": "Pene",
+      "use_gitignore": true
+    }
+  ],
+  "use_gitignore": true
+}
