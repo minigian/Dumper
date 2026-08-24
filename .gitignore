@@ -1,3 +1,5 @@
 old/
 code_dumper
 .dumper_config.json
+*.o
+dump*.md

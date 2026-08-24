@@ -171,7 +171,7 @@ private:
       std::ofstream f(m_path);
       f << m_data.dump(2);
     } catch (const std::exception &e) {
-      std::println("No se pudo guardar configuración: {}", e.what());
+      std::println("Could not save config: {}", e.what());
     }
   }
 

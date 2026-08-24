@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
     // ── folder ─────────────────────────────────────────────
     w->bind("select_folder", [&](const std::string &) -> std::string {
       const char *dir = tinyfd_selectFolderDialog(
-          "Selecciona la carpeta del proyecto",
+          "Select the project folder",
           api->m_source_dir.empty() ? nullptr : api->m_source_dir.c_str());
       if (!dir)
         return "null";
@@ -217,7 +217,7 @@ int main(int argc, char **argv) {
       std::string preset_name = a[5].is_string() ? a[5].get<std::string>() : "";
 
       if (source_dir.empty() || !fs::is_directory(source_dir)) {
-        w->eval("onStatus('Selecciona una carpeta primero.', 'error')");
+        w->eval("onStatus('Select a folder first.', 'error')");
         return "null";
       }
 
@@ -234,7 +234,7 @@ int main(int argc, char **argv) {
                                  ignore_binaries, ignore_trash_dirs);
       } catch (const std::exception &e) {
         std::string em = e.what();
-        w->eval("onStatus('Error al leer reglas: " + js_escape(em) +
+        w->eval("onStatus('Error reading rules: " + js_escape(em) +
                "', 'error')");
         w->eval("onDumpComplete(false, '" + js_escape(em) + "')");
         return "null";

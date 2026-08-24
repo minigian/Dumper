@@ -86,7 +86,7 @@ inline std::string timestamp_pretty() {
   localtime_r(&tt, &tm);
 #endif
   char buf[64];
-  std::snprintf(buf, sizeof buf, "%04d-%02d-%02d a las %02d:%02d:%02d",
+  std::snprintf(buf, sizeof buf, "%04d-%02d-%02d at %02d:%02d:%02d",
                 tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour,
                 tm.tm_min, tm.tm_sec);
   return buf;
@@ -222,20 +222,20 @@ inline void walk_dir(std::ofstream &md, const fs::path &current,
   std::sort(files.begin(), files.end());
 
   if (!files.empty()) {
-    status_cb("Procesando: " + rel_str);
+    status_cb("Processing: " + rel_str);
     if (rel_str != ".") {
       int depth =
           static_cast<int>(std::count(rel_str.begin(), rel_str.end(), '/')) + 2;
       std::string header = root_name + "/" + rel_str;
-      md << std::string(depth, '#') << " Directorio: `" << header << "`\n\n";
+      md << std::string(depth, '#') << " Directory: `" << header << "`\n\n";
     }
     for (const auto &fp : files) {
       std::string filename = fp.filename().string();
-      md << "**Archivo: `" << filename << "`**\n\n";
+      md << "**File: `" << filename << "`**\n\n";
       std::string lang = detect_language(filename);
       std::ifstream in(fp, std::ios::binary);
       if (!in) {
-        md << "```\nError al leer el archivo\n```\n\n";
+        md << "```\nError reading file\n```\n\n";
         continue;
       }
       // ponytail: raw bytes are dumped as-is; Python's errors='ignore' drops
@@ -260,16 +260,16 @@ inline std::string process_dump(
 
   std::ofstream md(output_path, std::ios::binary);
   if (!md)
-    throw std::runtime_error("No se pudo crear el archivo de salida");
+    throw std::runtime_error("Could not create output file");
 
-  md << "# Code Dump del Proyecto: `" << root_name << "`\n";
-  md << "Generado el: " << timestamp_pretty() << "\n\n";
+  md << "# Code Dump of Project: `" << root_name << "`\n";
+  md << "Generated on: " << timestamp_pretty() << "\n\n";
 
-  status_cb("Generando árbol de directorios...");
+  status_cb("Generating directory tree...");
   std::string tree = generate_tree(root, spec);
 
-  md << "## Árbol del Proyecto\n```text\n" << tree << "\n```\n\n";
-  md << "---\n\n## Archivos del Proyecto\n\n";
+  md << "## Project Tree\n```text\n" << tree << "\n```\n\n";
+  md << "---\n\n## Project Files\n\n";
 
   walk_dir(md, root, root, spec, status_cb, root_name);
   return output_filename;

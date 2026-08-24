@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -445,7 +445,7 @@
       <div class="panel" id="presets-panel">
         <div class="panel-title">
           <div class="panel-title-left">
-            <img src="assets/notepad.ico" alt=""> Presets Guardados
+            <img src="assets/notepad.ico" alt=""> Saved Presets
           </div>
         </div>
         <div class="panel-content">
@@ -453,8 +453,8 @@
             <select id="preset-selector" onchange="onPresetChanged()"></select>
           </div>
           <div class="preset-row">
-            <button style="flex:1;" onclick="loadPreset()"><img src="assets/ok.ico" alt=""> Cargar</button>
-            <button onclick="deletePreset()" class="danger" style="flex:1;"><img src="assets/deletesign001.ico" alt=""> Borrar</button>
+            <button style="flex:1;" onclick="loadPreset()"><img src="assets/ok.ico" alt=""> Load</button>
+            <button onclick="deletePreset()" class="danger" style="flex:1;"><img src="assets/deletesign001.ico" alt=""> Delete</button>
           </div>
           <div class="preset-info" id="preset-info"></div>
         </div>
@@ -462,7 +462,7 @@
 
       <!-- ── dump button ───────────────────────── -->
       <button class="primary" id="dump-btn" onclick="startDump()" style="margin-top: auto;">
-        <img src="assets/start.ico" alt=""> Generar Dump
+        <img src="assets/start.ico" alt=""> Generate Dump
       </button>
     </div>
 
@@ -472,15 +472,15 @@
       <div class="panel" id="folder-panel">
         <div class="panel-title">
           <div class="panel-title-left">
-            <img src="assets/folder.png" alt=""> Carpeta del proyecto
+            <img src="assets/folder.png" alt=""> Project Folder
           </div>
         </div>
         <div class="panel-content">
           <div class="folder-row">
             <button onclick="selectFolder()">
-              <img src="assets/folder.png" alt=""> Examinar...
+              <img src="assets/folder.png" alt=""> Browse...
             </button>
-            <span class="path-label" id="path-label">Ninguna carpeta seleccionada...</span>
+            <span class="path-label" id="path-label">No folder selected...</span>
           </div>
         </div>
       </div>
@@ -489,20 +489,20 @@
       <div class="panel" id="filters-panel">
         <div class="panel-title">
           <div class="panel-title-left">
-            <img src="assets/gear.ico" alt=""> Filtros y Reglas
+            <img src="assets/gear.ico" alt=""> Filters & Rules
           </div>
-          <button onclick="savePreset()" id="save-btn" title="Guardar preset">
+          <button onclick="savePreset()" id="save-btn" title="Save preset">
             <img src="assets/save.ico" alt="">
           </button>
         </div>
         <div class="panel-content">
           <div class="checkbox-group">
-            <label><input type="checkbox" id="chk-gitignore" checked onchange="saveState()"> Aplicar reglas del .gitignore</label>
-            <label><input type="checkbox" id="chk-binaries" onchange="saveState()"> Ignorar archivos basura (binarios, imágenes, videos...)</label>
-            <label><input type="checkbox" id="chk-trashdirs" onchange="saveState()"> Ignorar carpetas basura (node_modules, target...)</label>
+            <label><input type="checkbox" id="chk-gitignore" checked onchange="saveState()"> Apply .gitignore rules</label>
+            <label><input type="checkbox" id="chk-binaries" onchange="saveState()"> Ignore junk files (binaries, images, videos...)</label>
+            <label><input type="checkbox" id="chk-trashdirs" onchange="saveState()"> Ignore junk folders (node_modules, target...)</label>
           </div>
           <div class="entry-row">
-            <input type="text" id="manual-rules" placeholder="Reglas manuales extra (separadas por coma)..." onblur="saveState()">
+            <input type="text" id="manual-rules" placeholder="Extra manual rules (comma-separated)..." onblur="saveState()">
           </div>
         </div>
       </div>
@@ -510,7 +510,7 @@
       <!-- ── status bar ────────────────────────── -->
       <div class="status-bar" id="status-bar">
         <img src="assets/info.png" class="status-icon" id="status-icon" alt="">
-        <span class="status-text" id="status-text">Esperando acción...</span>
+        <span class="status-text" id="status-text">Waiting...</span>
         <progress id="dump-progress" style="display:none"></progress>
       </div>
     </div>
@@ -524,8 +524,8 @@
     <div id="dialog-body" style="margin-bottom:16px;color:#ccc;font-size:14px;display:none;"></div>
     <input id="dialog-input" style="display:none" autocomplete="off">
     <div class="dialog-buttons">
-      <button id="dialog-cancel">Cancelar</button>
-      <button id="dialog-ok" class="primary">Aceptar</button>
+      <button id="dialog-cancel">Cancel</button>
+      <button id="dialog-ok" class="primary">OK</button>
     </div>
   </div>
 </div>
@@ -576,7 +576,7 @@
       }
 
       const ok = document.getElementById('dialog-ok');
-      ok.textContent = okLabel || 'Aceptar';
+      ok.textContent = okLabel || 'OK';
       ok.className = danger ? 'danger' : 'primary';
 
       overlay.classList.add('show');
@@ -592,11 +592,11 @@
   }
 
   function dialogPrompt(title) {
-    return showDialog({ title, input: '', okLabel: 'Guardar' });
+    return showDialog({ title, input: '', okLabel: 'Save' });
   }
 
   function dialogConfirm(message, { okLabel, danger } = {}) {
-    return showDialog({ title: 'Confirmar', message, okLabel, danger });
+    return showDialog({ title: 'Confirm', message, okLabel, danger });
   }
 
   // ═══════════════════════════════════════════
@@ -667,10 +667,10 @@
         lbl.textContent = truncatePath(path);
         lbl.classList.add('active');
         await saveState();
-        setStatus('Carpeta seleccionada. Listo para generar el dump.', 'info');
+        setStatus('Folder selected. Ready to generate the dump.', 'info');
       }
     } catch (e) {
-      setStatus('Error al seleccionar carpeta.', 'error');
+      setStatus('Error selecting folder.', 'error');
     }
   }
 
@@ -685,7 +685,7 @@
       sel.innerHTML = '';
       if (presets.length === 0) {
         const opt = document.createElement('option');
-        opt.textContent = '(ningún preset guardado)';
+        opt.textContent = '(no saved presets)';
         sel.appendChild(opt);
         document.getElementById('preset-info').textContent = '';
       } else {
@@ -702,7 +702,7 @@
 
   async function onPresetChanged() {
     const name = document.getElementById('preset-selector').value;
-    if (!name || name === '(ningún preset guardado)') {
+    if (!name || name === '(no saved presets)') {
       document.getElementById('preset-info').textContent = '';
       return;
     }
@@ -710,13 +710,13 @@
       const p = await call('load_preset', name);
       if (p) {
         const parts = [];
-        if (p.last_directory) parts.push('Carpeta: ' + p.last_directory);
-        if (p.last_used) parts.push('Último uso: ' + p.last_used.slice(0, 16).replace('T', ' '));
+        if (p.last_directory) parts.push('Folder: ' + p.last_directory);
+        if (p.last_used) parts.push('Last used: ' + p.last_used.slice(0, 16).replace('T', ' '));
         const flags = [];
-        if (p.ignore_binaries) flags.push('sin binarios');
-        if (p.ignore_trash_dirs) flags.push('sin basura');
+        if (p.ignore_binaries) flags.push('no binaries');
+        if (p.ignore_trash_dirs) flags.push('no junk');
         if (p.use_gitignore !== false) flags.push('.gitignore');
-        if (p.manual_ignores) flags.push('reglas manuales');
+        if (p.manual_ignores) flags.push('manual rules');
         parts.push(flags.join(' | '));
         document.getElementById('preset-info').textContent = parts.join('  ·  ');
       }
@@ -724,14 +724,14 @@
   }
 
   async function savePreset() {
-    const name = await dialogPrompt('Nombre del preset');
+    const name = await dialogPrompt('Preset name');
     if (!name || !name.trim()) return;
 
     try {
       const state = collectState();
       const exists = presetNameExists(name.trim());
       if (exists) {
-        const ow = await dialogConfirm('Ya existe un preset "' + exists + '". ¿Sobrescribir?', { okLabel: 'Sobrescribir' });
+        const ow = await dialogConfirm('A preset "' + exists + '" already exists. Overwrite?', { okLabel: 'Overwrite' });
         if (!ow) return;
       }
       await call('save_preset', name.trim(), state);
@@ -740,8 +740,8 @@
       document.getElementById('preset-selector').value = name.trim();
       onPresetChanged();
       await saveState();
-      setStatus("Preset '" + name.trim() + "' guardado.", 'info');
-    } catch (e) { setStatus('Error al guardar: ' + e, 'error'); }
+      setStatus("Preset '" + name.trim() + "' saved.", 'info');
+    } catch (e) { setStatus('Error saving: ' + e, 'error'); }
   }
 
   function presetNameExists(name) {
@@ -756,27 +756,27 @@
 
   async function loadPreset() {
     const name = document.getElementById('preset-selector').value;
-    if (!name || name === '(ningún preset guardado)') return;
+    if (!name || name === '(no saved presets)') return;
     try {
       const p = await call('load_preset', name);
       if (p) {
         await applyState(p);
         activePresetName = name;
-        setStatus("Preset '" + name + "' cargado.", 'info');
+        setStatus("Preset '" + name + "' loaded.", 'info');
       }
-    } catch (e) { setStatus('Error al cargar.', 'error'); }
+    } catch (e) { setStatus('Error loading.', 'error'); }
   }
 
   async function deletePreset() {
     const name = document.getElementById('preset-selector').value;
-    if (!name || name === '(ningún preset guardado)') return;
-    if (!(await dialogConfirm('¿Eliminar permanentemente el preset "' + name + '"?', { okLabel: 'Eliminar', danger: true }))) return;
+    if (!name || name === '(no saved presets)') return;
+    if (!(await dialogConfirm('Permanently delete preset "' + name + '"?', { okLabel: 'Delete', danger: true }))) return;
     try {
       await call('delete_preset', name);
       if (activePresetName === name) activePresetName = null;
       await refreshPresets();
-      setStatus("Preset '" + name + "' eliminado.", 'info');
-    } catch (e) { setStatus('Error al eliminar.', 'error'); }
+      setStatus("Preset '" + name + "' deleted.", 'info');
+    } catch (e) { setStatus('Error deleting.', 'error'); }
   }
 
   // ═══════════════════════════════════════════
@@ -785,7 +785,7 @@
 
   async function startDump() {
     if (!sourceDir) {
-      setStatus('Selecciona una carpeta primero.', 'error');
+      setStatus('Select a folder first.', 'error');
       return;
     }
     await saveState();
@@ -797,8 +797,8 @@
 
     const btn = document.getElementById('dump-btn');
     btn.disabled = true;
-    btn.innerHTML = '<img src="assets/start.ico" alt=""> Generando...';
-    setStatus('Construyendo reglas de ignorado...', 'working');
+    btn.innerHTML = '<img src="assets/start.ico" alt=""> Generating...';
+    setStatus('Building ignore rules...', 'working');
 
     try {
       await call('start_dump', sourceDir, chkG, manual, chkB, chkT, activePresetName);
@@ -811,7 +811,7 @@
   function resetDumpButton() {
     const btn = document.getElementById('dump-btn');
     btn.disabled = false;
-    btn.innerHTML = '<img src="assets/start.ico" alt=""> Generar Dump';
+    btn.innerHTML = '<img src="assets/start.ico" alt=""> Generate Dump';
   }
 
   function showProgress(show) {
@@ -842,7 +842,7 @@
     showProgress(false);
     resetDumpButton();
     if (success) {
-      setStatus('¡Éxito! Dump creado: ' + outputPath, 'success');
+      setStatus('Success! Dump created: ' + outputPath, 'success');
     } else {
       setStatus('Error: ' + outputPath, 'error');
     }
